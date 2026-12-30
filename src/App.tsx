@@ -1,6 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
 import { supabase } from "./supabaseClient"
 import { useState, useRef } from "react";
+import Nav from "./components/Nav";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Stock from "./components/Stock";
 
 interface Product {
   id: string;
@@ -14,29 +17,26 @@ function App() {
   const timersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
   
   const handleMenuClick = (id: string) => {
-
-  setClickCounts((prev) => ({
-    ...prev,
-    [id]: (prev[id] || 0) + 1,
-  }))
-
-  if (timersRef.current[id]) {
-    clearTimeout(timersRef.current[id])
-  }
-
-  timersRef.current[id] = setTimeout(() => {
     setClickCounts((prev) => ({
       ...prev,
-      [id]: 0,
+      [id]: (prev[id] || 0) + 1,
     }))
-  }, 3000)
-}
+
+    if (timersRef.current[id]) {
+      clearTimeout(timersRef.current[id])
+    }
+
+    timersRef.current[id] = setTimeout(() => {
+      setClickCounts((prev) => ({
+        ...prev,
+        [id]: 0,
+      }))
+    }, 3000)
+  }
 
   const { data: menus, isPending, isError, error } = useQuery<Product[]>({
-
     queryKey: ['menus'],
     queryFn: async () => {
-
       const { data, error } = await supabase.from('menus').select('*')
 
       if (error) throw new Error(error.message)
@@ -47,35 +47,49 @@ function App() {
   if (isPending) return <p>Loading...</p>
   if (isError) return <p>Error: {error.message}</p>
 
-      return (
-    <div className="grid grid-cols-2 md:grid-cols-5 gap-4 p-4">
-      {menus?.map((item) => {
-        const count = clickCounts[item.id] || 0;
+  return (
+    <>
+      <BrowserRouter>
+        <Nav />
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <main className="grid grid-cols-2 md:grid-cols-5 gap-4 p-2">
+                {menus?.map((item) => {
+                  const count = clickCounts[item.id] || 0;
 
-        return (
-          <div
-            key={item.id}
-            onClick={() => handleMenuClick(item.id)} className="relative p-2 bg-gray-100 text-center"
-          >
-            {count > 0 && (
-              <span className="absolute top-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-orange-600 text-xs font-bold text-white shadow">
-                {count}
-              </span>
-            )}
-            {item.image_url && (
-              <img
-                src={`/${item.image_url}`}
-                alt={item.name}
-              />
-            )}
-            <h3 className="mt-2 font-semibold">{item.name}</h3>
-            <p className="text-sm text-gray-600">
-              Rp {item.price.toLocaleString("id-ID")}
-            </p>
-          </div>
-        );
-      })}
-    </div>
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => handleMenuClick(item.id)}
+                      className="relative p-2 bg-gray-100 text-center"
+                    >
+                      {count > 0 && (
+                        <span className="absolute top-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-orange-600 text-xs font-bold text-white shadow">
+                          {count}
+                        </span>
+                      )}
+                      {item.image_url && (
+                        <img
+                          src={`/${item.image_url}`}
+                          alt={item.name}
+                        />
+                      )}
+                      <h3 className="mt-2 font-semibold">{item.name}</h3>
+                      <p className="text-sm text-gray-600">
+                        Rp {item.price.toLocaleString("id-ID")}
+                      </p>
+                    </button>
+                  );
+                })}
+              </main>
+            }
+          />
+          <Route path="/stock" element={<Stock />} />
+        </Routes>
+      </BrowserRouter>
+    </>
   );
 }
 
