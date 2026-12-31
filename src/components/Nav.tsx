@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { Home, Package } from "lucide-react";
 
 function Nav() {
   return (

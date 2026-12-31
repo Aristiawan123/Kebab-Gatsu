@@ -1,141 +1,97 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { supabase } from "./supabaseClient";
-import { useState, useRef } from "react";
-import Nav from "./components/Nav";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Stock, { type StockItem } from "./components/Stock";
 
-interface Product {
-  id: string;
-  name: string;
-  price: number;
-  image_url: null | string;
-}
+function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
-function App() {
-  const queryClient = useQueryClient();
-  const [clickCounts, setClickCounts] = useState<Record<string, number>>({});
-  const timersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setErrorMsg("");
 
-  // Deduct recipe-based branch stock via Supabase RPC
-  const orderMutation = useMutation({
-    mutationFn: async ({ menuId, qty }: { menuId: string; qty: number }) => {
-      const { data, error } = await supabase.rpc("process_order", {
-        p_branch_id: 1,
-        p_menu_id: Number(menuId),
-        p_qty: qty,
-      });
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["stocks"] });
-    },
-    onError: (err) => {
-      alert(`Stok gagal terpotong: ${err.message}`);
-    },
-  });
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
 
-  // Batch rapid menu taps over a 3-second debounce window before committing order
-  const handleMenuClick = (id: string) => {
-    const nextCount = (clickCounts[id] || 0) + 1;
-
-    setClickCounts((prev) => ({
-      ...prev,
-      [id]: nextCount,
-    }));
-
-    if (timersRef.current[id]) {
-      clearTimeout(timersRef.current[id]);
+    if (error) {
+      setErrorMsg(error.message);
     }
-
-    timersRef.current[id] = setTimeout(() => {
-      orderMutation.mutate({ menuId: id, qty: nextCount });
-
-      setClickCounts((prev) => ({
-        ...prev,
-        [id]: 0,
-      }));
-    }, 3000);
+    setLoading(false);
   };
 
-  // Fetch menu catalog
-  const { data: menus, isPending, isError, error } = useQuery<Product[]>({
-    queryKey: ["menus"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("menus")
-        .select("*")
-        .order("id", { ascending: true });
+    return (
+    <div className="min-h-screen flex items-center justify-center bg-white p-4">
+      <form
+        onSubmit={handleLogin}
+        className="w-full max-w-sm bg-white p-7 rounded-2xl shadow-md border border-gray-200 space-y-5"
+      >
 
-      if (error) throw new Error(error.message);
-      return data;
-    },
-  });
+        <div className="flex flex-col items-center text-center space-y-2">
+          <img
+            src="/logo.png"
+            alt="Logo Kebab Gatsu"
+            className="w-20 h-20 object-contain"
+          />
+          <div>
+            <h1 className="text-xl font-extrabold text-amber-950 tracking-tight">
+              Kebab Gatsu POS
+            </h1>
+            <p className="text-xs">
+              Masuk menggunakan akun resmi cabang
+            </p>
+          </div>
+        </div>
 
-  // Fetch current branch inventory levels
-  const { data: stocks } = useQuery<StockItem[]>({
-    queryKey: ["stocks"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("branch_stocks")
-        .select(`
-          id,
-          current_stock,
-          stock_items (
-            name,
-            unit
-          )
-        `)
-        .order("id", { ascending: true });
+        {errorMsg && (
+          <p className="text-xs text-red-700 bg-red-50 p-2.5 rounded-lg border border-red-200">
+            {errorMsg}
+          </p>
+        )}
 
-      if (error) throw new Error(error.message);
-      return data as unknown as StockItem[];
-    },
-  });
+        <div className="space-y-3">
+          <div>
+            <label className="block text-xs font-semibold text-amber-950 mb-1">
+              Email Cabang
+            </label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="gatsu@kebab.com"
+              className="w-full border border-orange-200 rounded-lg px-3 py-2 text-sm text-amber-950 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-200"
+            />
+          </div>
 
-  if (isPending) return <p className="p-2">Loading...</p>;
-  if (isError) return <p className="p-2">Error: {error.message}</p>;
+          <div>
+            <label className="block text-xs font-semibold text-amber-950 mb-1">
+              Password
+            </label>
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full border border-orange-200 rounded-lg px-3 py-2 text-sm text-amber-950 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-200"
+            />
+          </div>
+        </div>
 
-  return (
-    <BrowserRouter>
-      <Nav />
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <main className="grid grid-cols-2 md:grid-cols-5 gap-4 p-2">
-              {menus?.map((item) => {
-                const count = clickCounts[item.id] || 0;
-
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleMenuClick(item.id)}
-                    className="relative p-2 bg-gray-100 text-center border-2 border-gray-200"
-                  >
-                    {count > 0 && (
-                      <span className="absolute top-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-yellow-400 text-xs font-bold shadow m-2">
-                        {count}
-                      </span>
-                    )}
-                    {item.image_url && (
-                      <img src={`/${item.image_url}`} alt={item.name} />
-                    )}
-                    <h3 className="mt-2 font-semibold">{item.name}</h3>
-                    <p className="text-sm text-gray-600">
-                      Rp {item.price.toLocaleString("id-ID")}
-                    </p>
-                  </button>
-                );
-              })}
-            </main>
-          }
-        />
-        <Route path="/stock" element={<Stock stocks={stocks} />} />
-      </Routes>
-    </BrowserRouter>
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-orange-600 hover:from-orange-700 hover:to-red-700 text-white font-semibold py-2.5 rounded-lg text-sm shadow-sm transition disabled:opacity-50 cursor-pointer"
+        >
+          {loading ? "Memproses..." : "Masuk ke Kasir"}
+        </button>
+      </form>
+    </div>
   );
 }
 
-export default App;
+export default Login;

@@ -16,7 +16,7 @@ function Stock({ stocks }: StockProps) {
     <>
       <div className="p-4">
         <h2 className="text-xl font-bold mb-4">Stok Inventory</h2>
-        <p className="text-gray-600">Perubahan Stok ada dibawah kendali Admin Pusat.</p>
+        <p className="text-gray-600">Perubahan Stok ada dibawah kendali Aris.</p>
       </div>
 
       <main>
