@@ -3,7 +3,7 @@ import { supabase } from "./supabaseClient"
 import { useState, useRef } from "react";
 import Nav from "./components/Nav";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Stock from "./components/Stock";
+import Stock, { type StockItem } from "./components/Stock";
 
 interface Product {
   id: string;
@@ -44,8 +44,31 @@ function App() {
     },
   })
 
-  if (isPending) return <p>Loading...</p>
-  if (isError) return <p>Error: {error.message}</p>
+  const { data: stocks, isError: isStockError, error: stockError } = useQuery<StockItem[]>({
+  queryKey: ['stocks'],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from('branch_stocks')
+      .select(`
+        id,
+        current_stock,
+        stock_items (
+          name,
+          unit
+        )
+      `);
+
+    console.log("Hasil query stocks:", { data, error }); // Cek di Inspect -> Console
+
+    if (error) throw new Error(error.message);
+    return data as unknown as StockItem[];
+  },
+});
+``
+
+
+  if (isPending) return <p className="p-2">Loading...</p>
+  if (isError) return <p className="p-2">Error: {error.message}</p>
 
   return (
     <>
@@ -86,7 +109,8 @@ function App() {
               </main>
             }
           />
-          <Route path="/stock" element={<Stock />} />
+          <Route path="/stock" element={<Stock stocks={stocks} />} />
+
         </Routes>
       </BrowserRouter>
     </>

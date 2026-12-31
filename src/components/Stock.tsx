@@ -1,30 +1,36 @@
-function Stock() {
-  return (
-  <>
-    <div className="p-4">
-      <h2 className="text-xl font-bold mb-4">Stok Inventory</h2>
-      <p className="text-gray-600"></p>
-    </div>
+export interface StockItem {
+  id: number;
+  current_stock: number;
+  stock_items: {
+    name: string;
+    unit: string;
+  } | null;
+}
 
-    <main>
-      <section className="border m-4 mt-0 p-4 rounded-md">
-        <div>Tortila</div>
-      </section>
-      <section className="border m-4 p-4 rounded-md">
-        <div>Egg</div>
-      </section>
-      <section className="border m-4 p-4 rounded-md">
-        <div>Beef</div>
-      </section>
-      <section className="border m-4 p-4 rounded-md">
-        <div>Chicken</div>
-      </section>
-      <section className="border m-4 p-4 rounded-md">
-        <div>Sausage</div>
-      </section>
-    </main>
-  </>
-    
+interface StockProps {
+  stocks?: StockItem[];
+}
+
+function Stock({ stocks }: StockProps) {
+  return (
+    <>
+      <div className="p-4">
+        <h2 className="text-xl font-bold mb-4">Stok Inventory</h2>
+        <p className="text-gray-600"></p>
+      </div>
+
+      <main>
+        {stocks?.map((item, index) => (
+          <section
+            key={item.id}
+            className={`border m-4 ${index === 0 ? "mt-0" : ""} p-4 rounded-md md:w-50 flex justify-between`}
+          >
+            <div>{item.stock_items?.name}</div>
+            <div>{item.current_stock}</div>
+          </section>
+        ))}
+      </main>
+    </>
   );
 }
 
