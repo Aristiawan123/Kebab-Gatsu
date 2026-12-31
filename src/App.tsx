@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query"
-import { supabase } from "./supabaseClient"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "./supabaseClient";
 import { useState, useRef } from "react";
 import Nav from "./components/Nav";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -13,108 +13,129 @@ interface Product {
 }
 
 function App() {
-  const [clickCounts, setClickCounts] = useState<Record<string, number>>({})
-  const timersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
-  
+  const queryClient = useQueryClient();
+  const [clickCounts, setClickCounts] = useState<Record<string, number>>({});
+  const timersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  // Deduct recipe-based branch stock via Supabase RPC
+  const orderMutation = useMutation({
+    mutationFn: async ({ menuId, qty }: { menuId: string; qty: number }) => {
+      const { data, error } = await supabase.rpc("process_order", {
+        p_branch_id: 1,
+        p_menu_id: Number(menuId),
+        p_qty: qty,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["stocks"] });
+    },
+    onError: (err) => {
+      alert(`Stok gagal terpotong: ${err.message}`);
+    },
+  });
+
+  // Batch rapid menu taps over a 3-second debounce window before committing order
   const handleMenuClick = (id: string) => {
+    const nextCount = (clickCounts[id] || 0) + 1;
+
     setClickCounts((prev) => ({
       ...prev,
-      [id]: (prev[id] || 0) + 1,
-    }))
+      [id]: nextCount,
+    }));
 
     if (timersRef.current[id]) {
-      clearTimeout(timersRef.current[id])
+      clearTimeout(timersRef.current[id]);
     }
 
     timersRef.current[id] = setTimeout(() => {
+      orderMutation.mutate({ menuId: id, qty: nextCount });
+
       setClickCounts((prev) => ({
         ...prev,
         [id]: 0,
-      }))
-    }, 3000)
-  }
+      }));
+    }, 3000);
+  };
 
+  // Fetch menu catalog
   const { data: menus, isPending, isError, error } = useQuery<Product[]>({
-    queryKey: ['menus'],
+    queryKey: ["menus"],
     queryFn: async () => {
-      const { data, error } = await supabase.from('menus').select('*')
+      const { data, error } = await supabase
+        .from("menus")
+        .select("*")
+        .order("id", { ascending: true });
 
-      if (error) throw new Error(error.message)
-      return data
+      if (error) throw new Error(error.message);
+      return data;
     },
-  })
+  });
 
-  const { data: stocks, isError: isStockError, error: stockError } = useQuery<StockItem[]>({
-  queryKey: ['stocks'],
-  queryFn: async () => {
-    const { data, error } = await supabase
-      .from('branch_stocks')
-      .select(`
-        id,
-        current_stock,
-        stock_items (
-          name,
-          unit
-        )
-      `);
+  // Fetch current branch inventory levels
+  const { data: stocks } = useQuery<StockItem[]>({
+    queryKey: ["stocks"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("branch_stocks")
+        .select(`
+          id,
+          current_stock,
+          stock_items (
+            name,
+            unit
+          )
+        `)
+        .order("id", { ascending: true });
 
-    console.log("Hasil query stocks:", { data, error }); // Cek di Inspect -> Console
+      if (error) throw new Error(error.message);
+      return data as unknown as StockItem[];
+    },
+  });
 
-    if (error) throw new Error(error.message);
-    return data as unknown as StockItem[];
-  },
-});
-``
-
-
-  if (isPending) return <p className="p-2">Loading...</p>
-  if (isError) return <p className="p-2">Error: {error.message}</p>
+  if (isPending) return <p className="p-2">Loading...</p>;
+  if (isError) return <p className="p-2">Error: {error.message}</p>;
 
   return (
-    <>
-      <BrowserRouter>
-        <Nav />
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <main className="grid grid-cols-2 md:grid-cols-5 gap-4 p-2">
-                {menus?.map((item) => {
-                  const count = clickCounts[item.id] || 0;
+    <BrowserRouter>
+      <Nav />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <main className="grid grid-cols-2 md:grid-cols-5 gap-4 p-2">
+              {menus?.map((item) => {
+                const count = clickCounts[item.id] || 0;
 
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => handleMenuClick(item.id)}
-                      className="relative p-2 bg-gray-100 text-center"
-                    >
-                      {count > 0 && (
-                        <span className="absolute top-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-orange-600 text-xs font-bold text-white shadow">
-                          {count}
-                        </span>
-                      )}
-                      {item.image_url && (
-                        <img
-                          src={`/${item.image_url}`}
-                          alt={item.name}
-                        />
-                      )}
-                      <h3 className="mt-2 font-semibold">{item.name}</h3>
-                      <p className="text-sm text-gray-600">
-                        Rp {item.price.toLocaleString("id-ID")}
-                      </p>
-                    </button>
-                  );
-                })}
-              </main>
-            }
-          />
-          <Route path="/stock" element={<Stock stocks={stocks} />} />
-
-        </Routes>
-      </BrowserRouter>
-    </>
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleMenuClick(item.id)}
+                    className="relative p-2 bg-gray-100 text-center border-2 border-gray-200"
+                  >
+                    {count > 0 && (
+                      <span className="absolute top-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-yellow-400 text-xs font-bold shadow m-2">
+                        {count}
+                      </span>
+                    )}
+                    {item.image_url && (
+                      <img src={`/${item.image_url}`} alt={item.name} />
+                    )}
+                    <h3 className="mt-2 font-semibold">{item.name}</h3>
+                    <p className="text-sm text-gray-600">
+                      Rp {item.price.toLocaleString("id-ID")}
+                    </p>
+                  </button>
+                );
+              })}
+            </main>
+          }
+        />
+        <Route path="/stock" element={<Stock stocks={stocks} />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
-export default App
+export default App;
