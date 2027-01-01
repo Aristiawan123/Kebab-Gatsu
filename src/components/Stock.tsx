@@ -23,7 +23,7 @@ function Stock({ stocks }: StockProps) {
         {stocks?.map((item, index) => (
           <section
             key={item.id}
-            className={`border border-gray-200 m-4 ${index === 0 ? "mt-0" : ""} p-4 rounded-md md:w-80 flex justify-between`}
+            className={`border border-gray-200 m-4 ${index === 0 ? "mt-0" : ""} p-4 rounded-md flex justify-between`}
           >
             <div>{item.stock_items?.name}</div>
             <div>{item.current_stock}</div>

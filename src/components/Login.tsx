@@ -41,7 +41,7 @@ function Login() {
           />
           <div>
             <h1 className="text-xl font-extrabold text-amber-950 tracking-tight">
-              Kebab Gatsu POS
+              Kebab Gatsu
             </h1>
             <p className="text-xs">Masuk menggunakan akun resmi cabang</p>
           </div>
