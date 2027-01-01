@@ -1,3 +1,14 @@
+Gunakan akun pengujian di bawah ini untuk mencoba fitur kasir dan sinkronisasi stok:
+
+- **Email:** `admin@gmail.co` *(akhiran `.co`, bukan `.com`)*
+- **Password:** `admin123`
+
+**Alur Pengujian Singkat:**
+1. Masuk menggunakan kredensial di atas.
+2. Pilih salah satu menu kebab untuk mencatat pesanan.
+3. Buka menu **Stock** untuk melihat jumlah bahan baku berkurang secara otomatis sesuai resep.
+
+
 # Kebab-Gatsu — Multi-Branch POS & Recipe-Based Inventory System
 
 Sistem kasir (POS) multi-cabang dan kontrol stok otomatis anti-bocoran yang dirancang untuk mendukung operasional 35+ cabang Kebab Gatsu. Dibangun dan di-deliver dalam waktu 1 minggu untuk menutup celah selisih uang kas maupun manipulasi stok barang di lapangan.
