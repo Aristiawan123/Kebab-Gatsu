@@ -1,75 +1,53 @@
-# React + TypeScript + Vite
+# Kebab-Gatsu — Multi-Branch POS & Recipe-Based Inventory System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Sistem kasir (POS) multi-cabang dan kontrol stok otomatis anti-bocoran yang dirancang untuk mendukung operasional 35+ cabang Kebab Gatsu. Dibangun dan di-deliver dalam waktu 1 minggu untuk menutup celah selisih uang kas maupun manipulasi stok barang di lapangan.
 
-Currently, two official plugins are available:
+## Masalah yang Diselesaikan
+Pada operasional F&B dengan puluhan lapak, pencatatan transaksi dan stok secara manual rawan memicu kebocoran arus kas, selisih bahan baku, serta menyulitkan pemilik memantau kondisi tiap cabang secara langsung. Sistem ini mengunci akses per cabang dan mengotomatiskan pemotongan stok bahan baku berdasarkan takaran resep setiap kali transaksi terjadi.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Fitur Utama
+- **Isolasi Akses & Keamanan per Cabang:** Autentikasi dan Row Level Security (RLS) untuk memisahkan data transaksi serta stok antar 35+ lapak agar tidak terjadi tumpang tindih atau manipulasi akses.
+- **Potong Stok Otomatis Berbasis Resep:** Logika pengurangan bahan baku otomatis sesuai komposisi resep setiap kali produk terjual, menjaga kesesuaian antara data stok di database dengan fisik barang di lapangan.
+- **Pemantauan Arus Kas & Stok Real-Time:** Sinkronisasi data langsung menggunakan WebSockets sehingga pemilik bisnis dapat memantau rekap penjualan dan mutasi stok seluruh cabang tanpa pengecekan manual satu per satu.
+- **Antarmuka Kasir Cepat & Intuitif:** Desain UI yang ringkas untuk mempercepat proses input pesanan dan meminimalkan kesalahan staf lapangan saat jam sibuk.
 
-## React Compiler
+## Tech Stack
+- **Frontend:** React.js, TypeScript, Vite, Tailwind CSS
+- **Backend & Database:** Supabase (PostgreSQL / SQL)
+- **Keamanan & Sinkronisasi:** Row Level Security (RLS), WebSockets (Realtime Sync), REST API
+- **Tools:** Git, ESLint, NPM
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Alur Kerja Sistem
+1. Staf kasir masuk menggunakan akun yang terisolasi khusus untuk cabang terkait.
+2. Kasir menginput pesanan pelanggan melalui antarmuka POS.
+3. Sistem memproses transaksi penjualan dan secara otomatis memotong stok bahan baku cabang sesuai takaran resep produk yang terjual.
+4. Perubahan arus kas dan sisa stok langsung tersinkronisasi secara real-time ke dashboard pemantauan pemilik.
 
-## Expanding the ESLint configuration
+## Instalasi Lokal
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+1. Clone repository ini:
+```bash
+git clone https://github.com
+cd Kebab-Gatsu
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+2. Install dependencies:
+```bash
+npm install
+```
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+3. Buat file `.env` di root folder proyek dan sesuaikan konfigurasi Supabase:
+```env
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+4. Jalankan server development:
+```bash
+npm run dev
+```
 
+5. Untuk build produksi:
+```bash
+npm run build
 ```
