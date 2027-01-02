@@ -1,64 +1,65 @@
-Gunakan akun pengujian di bawah ini untuk mencoba fitur kasir dan sinkronisasi stok:
+Kebab-Gatsu — Multi-Branch POS & Recipe-Based Inventory System
 
-- **Email:** `admin@gmail.co` *(akhiran `.co`, bukan `.com`)*
-- **Password:** `admin123`
+A multi-branch Point of Sale (POS) and anti-leakage automated inventory control system built to support the operations of 35+ Kebab Gatsu outlets. Architected, deployed, and rolled out with hands-on staff onboarding within 1 week to eliminate cash discrepancies and inventory manipulation on the ground.
+🔗 Live Demo: https://kebab-gatsoe.vercel.app
 
-**Alur Pengujian Singkat:**
-1. Masuk menggunakan kredensial di atas.
-2. Pilih salah satu menu kebab untuk mencatat pesanan.
-3. Buka menu **Stock** untuk melihat jumlah bahan baku berkurang secara otomatis sesuai resep.
+Demo Credentials
 
+Use the test account below to try out the POS cashier and automated stock synchronization features:
+• Email: admin@gmail.co (ends with .co, not .com)
+• Password: admin123
+Quick Testing Flow:
+1. Log in using the credentials above.
+2. Select any kebab menu item to record a customer order.
+3. Open the Stock menu to see raw ingredients automatically deducted based on the product recipe.
 
-# Kebab-Gatsu — Multi-Branch POS & Recipe-Based Inventory System
+Problem Solved
 
-Sistem kasir (POS) multi-cabang dan kontrol stok otomatis anti-bocoran yang dirancang untuk mendukung operasional 35+ cabang Kebab Gatsu. Dibangun dan di-deliver dalam waktu 1 minggu untuk menutup celah selisih uang kas maupun manipulasi stok barang di lapangan.
+In F&B operations with dozens of outlets, manual transaction recording and stock tracking often lead to cash leaks, raw material discrepancies, and delayed visibility for business owners. This system locks access per branch and automates raw ingredient deduction based on exact recipe measurements every time a sale occurs.
 
-## Masalah yang Diselesaikan
-Pada operasional F&B dengan puluhan lapak, pencatatan transaksi dan stok secara manual rawan memicu kebocoran arus kas, selisih bahan baku, serta menyulitkan pemilik memantau kondisi tiap cabang secara langsung. Sistem ini mengunci akses per cabang dan mengotomatiskan pemotongan stok bahan baku berdasarkan takaran resep setiap kali transaksi terjadi.
+Key Features
 
-## Fitur Utama
-- **Isolasi Akses & Keamanan per Cabang:** Autentikasi dan Row Level Security (RLS) untuk memisahkan data transaksi serta stok antar 35+ lapak agar tidak terjadi tumpang tindih atau manipulasi akses.
-- **Potong Stok Otomatis Berbasis Resep:** Logika pengurangan bahan baku otomatis sesuai komposisi resep setiap kali produk terjual, menjaga kesesuaian antara data stok di database dengan fisik barang di lapangan.
-- **Pemantauan Arus Kas & Stok Real-Time:** Sinkronisasi data langsung menggunakan WebSockets sehingga pemilik bisnis dapat memantau rekap penjualan dan mutasi stok seluruh cabang tanpa pengecekan manual satu per satu.
-- **Antarmuka Kasir Cepat & Intuitif:** Desain UI yang ringkas untuk mempercepat proses input pesanan dan meminimalkan kesalahan staf lapangan saat jam sibuk.
+• Branch-Level Access Isolation & Security: Authentication and PostgreSQL Row Level Security (RLS) to strictly isolate transaction and inventory data across 35+ outlets, preventing unauthorized access or data tampering.
+• Automated Recipe-Based Stock Deduction: Automatically calculates and deducts raw ingredients according to product recipes upon every transaction, ensuring database records match physical stock on site.
+• Real-Time Cash Flow & Inventory Monitoring: Powered by WebSockets so business owners can monitor live sales summaries and stock movements across all branches without manual audits.
+• Fast & Intuitive Cashier UI: Designed with a clean, distraction-free interface to speed up order entry and minimize human error during peak hours.
+• End-to-End Field Rollout & User Adoption: Delivered alongside direct staff training and onboarding across outlets to ensure smooth day-to-day adoption by non-technical crew members.
 
-## Tech Stack
-- **Frontend:** React.js, TypeScript, Vite, Tailwind CSS
-- **Backend & Database:** Supabase (PostgreSQL / SQL)
-- **Keamanan & Sinkronisasi:** Row Level Security (RLS), WebSockets (Realtime Sync), REST API
-- **Tools:** Git, ESLint, NPM
+Tech Stack
 
-## Alur Kerja Sistem
-1. Staf kasir masuk menggunakan akun yang terisolasi khusus untuk cabang terkait.
-2. Kasir menginput pesanan pelanggan melalui antarmuka POS.
-3. Sistem memproses transaksi penjualan dan secara otomatis memotong stok bahan baku cabang sesuai takaran resep produk yang terjual.
-4. Perubahan arus kas dan sisa stok langsung tersinkronisasi secara real-time ke dashboard pemantauan pemilik.
+• Frontend: React.js, TypeScript, Vite, Tailwind CSS
+• Backend & Database: Supabase (PostgreSQL / SQL)
+• Security & Real-Time Sync: Row Level Security (RLS), WebSockets, REST API
+• Tools & Workflow: Git, GitHub, ESLint, NPM
 
-## Instalasi Lokal
+System Workflow
 
-1. Clone repository ini:
-```bash
-git clone https://github.com
+1. Cashier staff log in using an isolated account assigned strictly to their specific branch.
+2. Orders are entered through the fast-response POS interface.
+3. The system processes the sale and automatically deducts the branch's raw ingredient stock based on the sold item's recipe.
+4. Updated cash flow and remaining stock levels sync in real time to the owner's monitoring dashboard.
+
+Local Installation
+
+1. Clone this repository:
+bash
+git clone https://github.com/Aristiawan123/Kebab-Gatsu.git
 cd Kebab-Gatsu
-```
-
+Use code with caution.
 2. Install dependencies:
-```bash
+bash
 npm install
-```
-
-3. Buat file `.env` di root folder proyek dan sesuaikan konfigurasi Supabase:
-```env
+Use code with caution.
+3. Create a .env file in the project root directory and configure your Supabase credentials:
+env
 VITE_SUPABASE_URL=your_supabase_project_url
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-```
-
-4. Jalankan server development:
-```bash
+Use code with caution.
+4. Run the development server:
+bash
 npm run dev
-```
-
-5. Untuk build produksi:
-```bash
+Use code with caution.
+5. Build for production:
+bash
 npm run build
-```
+Use code with caution.
